@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Font Antialiasing QA Comparison</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans&family=Roboto&family=Poppins&family=Lato&family=Raleway&family=IBM+Plex+Serif&family=Merriweather&family=Zilla+Slab&family=Bitter&family=Dosis&family=Playwrite+GB+J+Guides&display=swap" rel="stylesheet">
+
+  <style>
+
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#222;
+      --border:#e2e6ef;
+      --accent:#16a34a;
+      --accent-off:#dc2626;
+    }
+
+    body.dark{
+      --bg:#111;
+      --card:#1b1b1b;
+      --text:#eee;
+      --border:#333;
+    }
+
+    body{
+      font-family:system-ui,-apple-system,sans-serif;
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    /* STICKY HEADER */
+
+    header{
+      position:sticky;
+      top:0;
+      background:var(--bg);
+      z-index:100;
+      padding:20px 40px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .header-inner{
+      max-width:1400px;
+      margin:auto;
+    }
+
+    h1{
+      margin:0;
+      font-size:30px;
+    }
+
+    .subtitle{
+      margin-top:6px;
+      color:#666;
+      max-width:700px;
+    }
+
+    .toolbar{
+      display:flex;
+      align-items:center;
+      gap:20px;
+      margin-top:14px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      padding:8px 16px;
+      border-radius:6px;
+      border:1px solid var(--border);
+      background:var(--card);
+      cursor:pointer;
+      font-weight:600;
+    }
+
+    button:hover{
+      transform:translateY(-1px);
+    }
+
+    /* AA STATUS */
+
+    .status{
+      padding:6px 12px;
+      border-radius:20px;
+      font-weight:700;
+      font-size:13px;
+      letter-spacing:.05em;
+    }
+
+    .status.on{
+      background:var(--accent);
+      color:white;
+    }
+
+    .status.off{
+      background:var(--accent-off);
+      color:white;
+    }
+
+    /* LAYOUT */
+
+    .section{
+      max-width:1400px;
+      margin:50px auto;
+      padding:0 40px;
+    }
+
+    .section h2{
+      margin-bottom:10px;
+    }
+
+    hr{
+      margin:80px 0;
+      border:none;
+      border-top:1px solid var(--border);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:200px 1fr 1fr;
+      gap:18px;
+    }
+
+    .col-title{
+      font-size:13px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      color:#888;
+    }
+
+    .font-name{
+      font-weight:600;
+      padding-top:18px;
+    }
+
+    .sample{
+      background:var(--card);
+      border-radius:10px;
+      padding:20px;
+      border:1px solid var(--border);
+    }
+
+    .sample p{
+      margin:8px 0;
+    }
+
+    /* FONT SIZES */
+
+    .s140{font-size:140px;line-height:1}
+    .s72{font-size:72px}
+    .s24{font-size:24px}
+    .s20{font-size:20px}
+    .s13{font-size:13px}
+
+    .test{
+      font-weight:600;
+      letter-spacing:.03em;
+    }
+
+    /* ANTIALIAS SETTINGS */
+
+    .no-aa{
+      -webkit-font-smoothing:auto;
+      -moz-osx-font-smoothing:auto;
+    }
+
+    .aa{
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    footer{
+      text-align:center;
+      padding:40px;
+      color:#888;
+      font-size:13px;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+
+    <h1>Font Antialiasing Comparison</h1>
+
+    <p class="subtitle">
+      Left column is always rendered without font smoothing.
+      Right column toggles antialiasing so rendering differences can be inspected.
+    </p>
+
+    <div class="toolbar">
+
+      <button onclick="toggleAA()">Toggle Antialiasing</button>
+
+      <button onclick="toggleDark()">Dark Mode</button>
+
+      <div id="aaStatus" class="status on">
+        AA ENABLED
+      </div>
+
+    </div>
+
+  </div>
+</header>
+
+<div class="section">
+
+  <h2>Google Fonts</h2>
+
+  <div class="grid" id="googleFonts">
+    <div class="col-title">Font</div>
+    <div class="col-title">Without AA</div>
+    <div class="col-title">Comparison</div>
+  </div>
+
+</div>
+
+<hr>
+
+<div class="section">
+
+  <h2>System Fonts</h2>
+
+  <div class="grid" id="systemFonts">
+    <div class="col-title">Font</div>
+    <div class="col-title">Without AA</div>
+    <div class="col-title">Comparison</div>
+  </div>
+
+</div>
+
+<footer>
+  Test string: <strong>HgijyQp</strong>
+</footer>
+
+<script>
+
+  let aaEnabled=true
+
+  const googleFonts=[
+    'Open Sans','Roboto','Poppins','Lato','Raleway',
+    'IBM Plex Serif','Merriweather','Zilla Slab','Bitter','Dosis',
+    'Playwrite GB J Guides'
+  ]
+
+  const systemFonts=[
+    'Arial','Times New Roman','Courier New','Georgia','Verdana'
+  ]
+
+  function createSamples(containerId,fonts){
+
+    const container=document.getElementById(containerId)
+
+    fonts.forEach(font=>{
+
+      const name=document.createElement("div")
+      name.className="font-name"
+      name.innerText=font
+
+      const noaa=document.createElement("div")
+      noaa.className="sample no-aa"
+      noaa.style.fontFamily=font
+      noaa.innerHTML=sampleHTML()
+
+      const aa=document.createElement("div")
+      aa.className="sample aa compare"
+      aa.style.fontFamily=font
+      aa.innerHTML=sampleHTML()
+
+      container.appendChild(name)
+      container.appendChild(noaa)
+      container.appendChild(aa)
+
+    })
+
+  }
+
+  function sampleHTML(){
+    return `
+<p class="s140">Aa</p>
+<p class="s72">Aa</p>
+<p class="s24 test">HgijyQp</p>
+<p class="s20 test">HgijyQp</p>
+<p class="s13 test">HgijyQp</p>
+`
+  }
+
+  createSamples("googleFonts",googleFonts)
+  createSamples("systemFonts",systemFonts)
+
+  function toggleAA(){
+
+    aaEnabled=!aaEnabled
+
+    document.querySelectorAll(".compare").forEach(el=>{
+
+      if(aaEnabled){
+        el.classList.add("aa")
+        el.classList.remove("no-aa")
+      }else{
+        el.classList.remove("aa")
+        el.classList.add("no-aa")
+      }
+
+    })
+
+    const status=document.getElementById("aaStatus")
+
+    if(aaEnabled){
+      status.textContent="AA ENABLED"
+      status.classList.remove("off")
+      status.classList.add("on")
+    }else{
+      status.textContent="AA DISABLED"
+      status.classList.remove("on")
+      status.classList.add("off")
+    }
+
+  }
+
+  function toggleDark(){
+    document.body.classList.toggle("dark")
+  }
+
+</script>
+
+</body>
+</html>
